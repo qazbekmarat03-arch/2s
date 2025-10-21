@@ -1,0 +1,250 @@
+<!DOCTYPE html>
+<html lang="kk">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Теңсіздіктер - Интерактивті Тест</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- MathJax Configuration -->
+    <script>
+        window.MathJax = {
+            tex: {
+                inlineMath: [['$', '$'], ['\\(', '\\)']],
+                displayMath: [['$$', '$$'], ['\\[', '\\]']],
+            },
+            options: {
+                ignoreHtmlClass: 'tex2jax_ignore',
+                processHtmlClass: 'mathjax_process',
+            }
+        };
+    </script>
+    <!-- MathJax Script -->
+    <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+    <style>
+        body { font-family: 'Inter', sans-serif; }
+        .mjx-chtml { overflow-x: auto; overflow-y: hidden; }
+        .math-equation { padding: 10px; border-radius: 0.5rem; background-color: #1f2937; border: 1px solid #374151; }
+        /* Custom styles for radio buttons */
+        .option-label {
+            display: block;
+            padding: 0.75rem 1.25rem;
+            border: 1px solid #374151;
+            border-radius: 0.5rem;
+            cursor: pointer;
+            transition: all 0.2s ease-in-out;
+            background-color: #374151;
+        }
+        .option-label:hover {
+            background-color: #4b5563;
+            border-color: #6b7280;
+        }
+        input[type="radio"]:checked + .option-label {
+            background-color: #4f46e5;
+            border-color: #6366f1;
+            color: white;
+        }
+        input[type="radio"] {
+            display: none;
+        }
+        /* Feedback styles */
+        .correct-answer {
+            background-color: #166534 !important; /* Green-700 */
+            border-color: #22c55e !important; /* Green-500 */
+            color: white !important;
+        }
+        .incorrect-answer {
+            background-color: #991b1b !important; /* Red-700 */
+            border-color: #ef4444 !important; /* Red-500 */
+            color: white !important;
+        }
+    </style>
+</head>
+<body class="bg-gray-900 text-gray-100 min-h-screen p-4 sm:p-8">
+
+    <header class="text-center mb-10">
+        <h1 class="text-4xl sm:text-5xl font-extrabold text-indigo-400 mb-2">Теңсіздіктер Бойынша Тест</h1>
+        <p class="text-gray-400 text-xl font-light">40 математикалық есепті шешіп, біліміңізді тексеріңіз</p>
+    </header>
+
+    <main class="max-w-4xl mx-auto">
+        <!-- Results container -->
+        <div id="results-container" class="hidden sticky top-4 z-10 bg-gray-800 border-2 border-indigo-500 p-6 rounded-2xl shadow-lg mb-8 text-center">
+            <h2 class="text-3xl font-bold text-white mb-2">Тест Нәтижесі</h2>
+            <p id="score-text" class="text-2xl text-green-400"></p>
+            <p id="percentage-text" class="text-lg text-gray-300"></p>
+            <button onclick="window.location.reload()" class="mt-4 px-6 py-2 bg-indigo-600 text-white font-semibold rounded-lg hover:bg-indigo-700 transition">
+                Қайта бастау
+            </button>
+        </div>
+
+        <!-- Problems will be rendered here -->
+        <form id="quiz-form" class="space-y-6">
+            <!-- Container for problems -->
+        </form>
+
+        <!-- Submit Button -->
+        <div class="mt-10 text-center">
+            <button type="button" id="submit-btn" onclick="checkAnswers()" class="px-8 py-4 bg-green-600 text-white text-xl font-bold rounded-xl shadow-lg hover:bg-green-700 transition duration-300">
+                Тестті аяқтау және тексеру
+            </button>
+        </div>
+    </main>
+
+    <footer class="text-center mt-12 text-gray-500 text-sm">
+        <p>Дәл математикалық көрсету үшін MathJax көмегімен жасалған.</p>
+    </footer>
+
+    <script>
+        const problemsData = [
+            { id: 1, category: 'Linear', problem: '\\( \\frac{5}{2x+1} < \\frac{7}{x-4} \\)', answer: '\\( x \\in (-\\infty; -27) \\cup (-0.5; 4) \\)', options: ['\\( x \\in (-\\infty; -27) \\cup (-0.5; 4) \\)', '\\( x \\in (-27, -0.5) \\)', '\\( x \\in (4, \\infty) \\)', '\\( x \\in \\mathbb{R} \\)'], solutionSteps: ['Bring all terms to one side: \\( \\frac{5}{2x+1} - \\frac{7}{x-4} < 0 \\)', 'Combine fractions: \\( \\frac{5(x-4) - 7(2x+1)}{(2x+1)(x-4)} < 0 \\Rightarrow \\frac{-9x-27}{(2x+1)(x-4)} < 0 \\)', 'Critical points: \\( x=-3, x=-0.5, x=4 \\). Test intervals.'], answer_original: '\\( x \\in (-\\infty; -3) \\)' },
+            { id: 2, category: 'Linear', problem: '\\( \\frac{5x}{6} - \\frac{3x-1}{3} + \\frac{2x-1}{2} < 1 \\)', answer: '\\( x \\in (-\\infty; \\frac{7}{5}) \\)', options: ['\\( x \\in (-\\infty; \\frac{7}{5}) \\)', '\\( x \\in (\\frac{7}{5}, \\infty) \\)', '\\( x < 1 \\)', '\\( x > 1 \\)'], solutionSteps: ['Find the Least Common Denominator (LCD) which is 6.', 'Multiply all terms by the LCD: \\( 5x - 2(3x-1) + 3(2x-1) < 6 \\)', 'Simplify and solve for x: \\( 5x - 6x + 2 + 6x - 3 < 6 \\Rightarrow 5x - 1 < 6 \\)', 'Final solution: \\( 5x < 7 \\Rightarrow x < 7/5 \\).'] },
+            { id: 3, category: 'Linear', problem: '\\( 5(x+1) \\ge 5(x+3) \\)', answer: '\\( \\emptyset \\)', options: ['\\( \\emptyset \\)', '\\( x \\in \\mathbb{R} \\)', '\\( x \\ge 2 \\)', '\\( x \\le 2 \\)'], solutionSteps: ['Distribute: \\( 5x + 5 \\ge 5x + 15 \\)', 'Simplify by subtracting \\( 5x \\) from both sides: \\( 5 \\ge 15 \\)', 'Conclusion: The resulting statement is false, so there is no solution.'] },
+            { id: 4, category: 'Linear', problem: '\\( 3(3x+8) \\ge 9x \\)', answer: '\\( x \\in \\mathbb{R} \\)', options: ['\\( x \\in \\mathbb{R} \\)', '\\( \\emptyset \\)', '\\( x \\ge 0 \\)', '\\( x \\le -8/3 \\)'], solutionSteps: ['Distribute: \\( 9x + 24 \\ge 9x \\)', 'Simplify by subtracting \\( 9x \\) from both sides: \\( 24 \\ge 0 \\)', 'Conclusion: The resulting statement is always true.'] },
+            { id: 5, category: 'Linear', problem: '\\( \\frac{2x-7}{2} - \\frac{x}{2} > x+1 \\)', answer: '\\( x \\in (-\\infty; -9) \\)', options: ['\\( x \\in (-\\infty; -9) \\)', '\\( x \\in (-9, \\infty) \\)', '\\( x > 9 \\)', '\\( x < 5 \\)'], solutionSteps: ['Combine fractions on the left: \\( \\frac{2x-7-x}{2} > x+1 \\Rightarrow \\frac{x - 7}{2} > x+1 \\)', 'Multiply by 2: \\( x - 7 > 2x + 2 \\)', 'Rearrange and isolate x: \\( -9 > x \\)', 'Rewrite the solution.'] },
+            { id: 6, category: 'Quadratic', problem: '\\( x^2 - 2x \\le 0 \\)', answer: '\\( x \\in [0; 2] \\)', options: ['\\( x \\in [0; 2] \\)', '\\( x \\in (-\\infty; 0] \\cup [2; \\infty) \\)', '\\( x \\in (0; 2) \\)', '\\( x \\le 2 \\)'], solutionSteps: ['Factor the quadratic: \\( x(x-2) \\le 0 \\)', 'Find roots: \\( x=0, x=2 \\)', 'Since the parabola opens up, the function is non-positive between the roots.'] },
+            { id: 7, category: 'Quadratic', problem: '\\( x^2 - 16 > 0 \\)', answer: '\\( x \\in (-\\infty; -4) \\cup (4; +\\infty) \\)', options: ['\\( x \\in (-4; 4) \\)', '\\( x > 4 \\)', '\\( x \\in (-\\infty; -4) \\cup (4; +\\infty) \\)', '\\( x \\in [-4; 4] \\)'], solutionSteps: ['Factor as a difference of squares: \\( (x-4)(x+4) > 0 \\)', 'Find roots: \\( x=4, x=-4 \\)', 'Since the parabola opens up, the function is positive outside the roots.'] },
+            { id: 8, category: 'Quadratic', problem: '\\( 5x^2 - 18x < 0 \\)', answer: '\\( x \\in (0; \\frac{18}{5}) \\)', options: ['\\( x \\in (0; \\frac{18}{5}) \\)', '\\( x \\in (-\\infty; 0) \\cup (\\frac{18}{5}; \\infty) \\)', '\\( x < 0 \\)', '\\( x > 18/5 \\)'], solutionSteps: ['Factor out x: \\( x(5x-18) < 0 \\)', 'Find roots: \\( x=0, x=\\frac{18}{5} \\)', 'Since the parabola opens up, the function is negative between the roots.'] },
+            { id: 9, category: 'Quadratic', problem: '\\( x^2 + 100 \\ge 0 \\)', answer: '\\( x \\in \\mathbb{R} \\)', options: ['\\( x \\in \\mathbb{R} \\)', '\\( \\emptyset \\)', '\\( x \\ge -10 \\)', '\\( x \\le 10 \\)'], solutionSteps: ['Analyze the terms: \\( x^2 \\) is always \\( \\ge 0 \\).', 'Therefore, \\( x^2 + 100 \\) is always \\( \\ge 100 \\).', 'Conclusion: The inequality holds for all real numbers.'] },
+            { id: 10, category: 'Quadratic', problem: '\\( x^2 + 25 \\le 0 \\)', answer: '\\( \\emptyset \\)', options: ['\\( \\emptyset \\)', '\\( x \\in \\mathbb{R} \\)', '\\( x = -5 \\)', '\\( x \\in [-5; 5] \\)'], solutionSteps: ['Analyze the terms: \\( x^2 \\) is always \\( \\ge 0 \\).', 'Therefore, \\( x^2 + 25 \\) is always \\( \\ge 25 \\).', 'Conclusion: The expression can never be less than or equal to zero.'] },
+            { id: 11, category: 'Quadratic', problem: '\\( (x+3)^2 \\le 0 \\)', answer: '\\( x = -3 \\)', options: ['\\( x = -3 \\)', '\\( x \\le -3 \\)', '\\( x \\in \\mathbb{R} \\)', '\\( \\emptyset \\)'], solutionSteps: ['A squared term is always non-negative (\\( \\ge 0 \\)).', 'For it to be \\( \\le 0 \\), it must be exactly \\( = 0 \\).', 'Solve: \\( x+3=0 \\) gives \\( x = -3 \\).'] },
+            { id: 12, category: 'Quadratic', problem: '\\( (x+9)^2 > 0 \\)', answer: '\\( x \\in (-\\infty; -9) \\cup (-9; +\\infty) \\)', options: ['\\( x \\in (-\\infty; -9) \\cup (-9; +\\infty) \\)', '\\( x > -9 \\)', '\\( x \\in \\mathbb{R} \\)', '\\( x = -9 \\)'], solutionSteps: ['A squared term is always \\( \\ge 0 \\).', 'For it to be strictly greater than zero, it must not be equal to zero.', 'Solve: \\( x+9 \\ne 0 \\Rightarrow x \\ne -9 \\).'] },
+            { id: 13, category: 'Quadratic', problem: '\\( (2x+9)^2 \\ge 0 \\)', answer: '\\( x \\in \\mathbb{R} \\)', options: ['\\( x \\in \\mathbb{R} \\)', '\\( x \\ge -4.5 \\)', '\\( x = -4.5 \\)', '\\( \\emptyset \\)'], solutionSteps: ['A squared term is always non-negative.', 'The inequality is always true for any real number x.'] },
+            { id: 14, category: 'Quadratic', problem: '\\( x^2 + 8x > 0 \\)', answer: '\\( x \\in (-\\infty; -8) \\cup (0; +\\infty) \\)', options: ['\\( x \\in (-8; 0) \\)', '\\( x \\in (-\\infty; -8) \\cup (0; +\\infty) \\)', '\\( x > 0 \\)', '\\( x < -8 \\)'], solutionSteps: ['Factor: \\( x(x+8) > 0 \\)', 'Roots: \\( x=0, x=-8 \\)', 'Parabola opens up, so it is positive outside the roots.'] },
+            { id: 15, category: 'Quadratic', problem: '\\( x^2 - 5x - 50 < 0 \\)', answer: '\\( x \\in (-5; 10) \\)', options: ['\\( x \\in (-5; 10) \\)', '\\( x \\in (-\\infty; -5) \\cup (10; \\infty) \\)', '\\( x < 10 \\)', '\\( x > -5 \\)'], solutionSteps: ['Factor: \\( (x-10)(x+5) < 0 \\)', 'Roots: \\( x=10, x=-5 \\)', 'Since the parabola opens up, the function is negative between the roots.'] },
+            { id: 16, category: 'Quadratic', problem: '\\( -3x^2 + 6x + 9 > 0 \\)', answer: '\\( x \\in (-1; 3) \\)', options: ['\\( x \\in (-1; 3) \\)', '\\( x \\in (-\\infty; -1) \\cup (3; \\infty) \\)', '\\( x > 3 \\)', '\\( x < -1 \\)'], solutionSteps: ['Divide by -3 and reverse the sign: \\( x^2 - 2x - 3 < 0 \\)', 'Factor: \\( (x-3)(x+1) < 0 \\)', 'Solution is between the roots \\( -1 \\) and \\( 3 \\).'] },
+            { id: 17, category: 'Quadratic', problem: '\\( x^2 - 8x + 16 < 0 \\)', answer: '\\( \\emptyset \\)', options: ['\\( \\emptyset \\)', '\\( x = 4 \\)', '\\( x < 4 \\)', '\\( x \\in \\mathbb{R} \\)'], solutionSteps: ['Factor as a perfect square: \\( (x-4)^2 < 0 \\)', 'Conclusion: A square can never be strictly less than 0.'] },
+            { id: 18, category: 'Quadratic', problem: '\\( x^2 + 10x + 33 \\ge 0 \\)', answer: '\\( x \\in \\mathbb{R} \\)', options: ['\\( x \\in \\mathbb{R} \\)', '\\( \\emptyset \\)', '\\( x \\ge -5 \\)', '\\( x \\ge -3 \\)'], solutionSteps: ['Calculate the discriminant: \\( \\Delta = b^2 - 4ac = 10^2 - 4(1)(33) = 100 - 132 = -32 \\)', 'Since \\( \\Delta < 0 \\) and the leading coefficient is positive (1 > 0), the quadratic is always positive.'] },
+            { id: 19, category: 'Quadratic', problem: '\\( -x^2 - 5x + 6 \\ge 0 \\)', answer: '\\( x \\in [-6; 1] \\)', options: ['\\( x \\in [-6; 1] \\)', '\\( x \\in (-\\infty; -6] \\cup [1; \\infty) \\)', '\\( x \\ge 1 \\)', '\\( x \\le -6 \\)'], solutionSteps: ['Multiply by -1 and reverse the sign: \\( x^2 + 5x - 6 \\le 0 \\)', 'Factor: \\( (x+6)(x-1) \\le 0 \\)', 'Solution is between the roots (inclusive).'] },
+            { id: 20, category: 'Quadratic', problem: '\\( x \\ge x^2 - 2 \\)', answer: '\\( x \\in [-1; 2] \\)', options: ['\\( x \\in [-1; 2] \\)', '\\( x \\in (-\\infty; -1] \\cup [2; \\infty) \\)', '\\( x \\ge 2 \\)', '\\( x \\le -1 \\)'], solutionSteps: ['Rearrange to standard form: \\( x^2 - x - 2 \\le 0 \\)', 'Factor: \\( (x-2)(x+1) \\le 0 \\)', 'Solution is between the roots (inclusive).'] },
+            { id: 21, category: 'Quadratic', problem: '\\( \\frac{5x^2+9}{6} - \\frac{4x^2-9}{5} \\ge 3 \\)', answer: '\\( x \\in (-\\infty; +\\infty) \\)', options: ['\\( x \\in (-\\infty; +\\infty) \\)', '\\( x \\ge 3 \\)', '\\( x \\in [-3; 3] \\)', '\\( \\emptyset \\)'], solutionSteps: ['Use LCD (30) and multiply: \\( 5(5x^2+9) - 6(4x^2-9) \\ge 3(30) \\)', 'Simplify: \\( 25x^2 + 45 - 24x^2 + 54 \\ge 90 \\Rightarrow x^2 + 99 \\ge 90 \\)', 'Final inequality: \\( x^2 \\ge -9 \\)', 'Conclusion: Always true since \\( x^2 \\ge 0 \\).'] },
+            { id: 22, category: 'Quadratic', problem: '\\( (2+3x)(5-4x) \\ge 0 \\)', answer: '\\( x \\in [-\\frac{2}{3}; \\frac{5}{4}] \\)', options: ['\\( x \\in [-\\frac{2}{3}; \\frac{5}{4}] \\)', '\\( x \\in (-\\infty; -\\frac{2}{3}] \\cup [\\frac{5}{4}; \\infty) \\)', '\\( x \\ge 5/4 \\)', '\\( x \\le -2/3 \\)'], solutionSteps: ['Find roots: \\( x=-\\frac{2}{3}, x=\\frac{5}{4} \\)', 'This is a downward opening parabola (because of \\( -12x^2 \\) term).', 'The function is non-negative between the roots (inclusive).'] },
+            { id: 23, category: 'Rational', problem: '\\( x^2(x+6)^5(x-9)^3 \\ge 0 \\)', answer: '\\( x \\in (-\\infty; -6] \\cup [9; +\\infty) \\cup \\{0\\} \\)', options: ['\\( x \\in (-\\infty; -6] \\cup [9; +\\infty) \\cup \\{0\\} \\)', '\\( x \\in [-6, 9] \\)', '\\( x \\ge 9 \\)', '\\( x \\le -6 \\)'], solutionSteps: ['Critical points (CP): \\( -6 \\) (odd), \\( 0 \\) (even), \\( 9 \\) (odd).', 'Perform sign analysis, noting the sign does not change at \\( x=0 \\).', 'The inequality is non-negative on \\( (-\\infty, -6] \\) and \\( [9, \\infty) \\), and at the isolated point \\( x=0 \\).'] },
+            { id: 24, category: 'Rational', problem: '\\( x(x+7)^3(x+3)^5 \\le 0 \\)', answer: '\\( x \\in (-\\infty; -7] \\cup [-3; 0] \\)', options: ['\\( x \\in (-\\infty; -7] \\cup [-3; 0] \\)', '\\( x \\in [-7; -3] \\cup [0; \\infty) \\)', '\\( x \\le 0 \\)', '\\( x \\ge -7 \\)'], solutionSteps: ['Critical points: \\( -7 \\) (odd), \\( -3 \\) (odd), \\( 0 \\) (odd).', 'Perform sign analysis for non-positive intervals.', 'The sign changes at every critical point.'] },
+            { id: 25, category: 'Rational', problem: '\\( (x-1)^2(x+6)^4(x-5)^7 > 0 \\)', answer: '\\( x \\in (5; +\\infty) \\)', options: ['\\( x \\in (5; +\\infty) \\)', '\\( x \\in (-\\infty; -6) \\cup (1; 5) \\)', '\\( x > 1 \\) and \\( x \\ne 5 \\)', '\\( x \\in \\mathbb{R} \\)'], solutionSteps: ['Critical points: \\( -6 \\) (even), \\( 1 \\) (even), \\( 5 \\) (odd). Exclude all roots.', 'The sign only changes at \\( x=5 \\). The entire expression is positive for \\( x>5 \\).'] },
+            { id: 26, category: 'Rational', problem: '\\( (x+4)^3(x-1)^4(x-2) < 0 \\)', answer: '\\( x \\in (-4; 1) \\cup (1; 2) \\)', options: ['\\( x \\in (-4; 1) \\cup (1; 2) \\)', '\\( x \\in (-4; 2) \\)', '\\( x \\in (-\\infty; -4) \\cup (2; \\infty) \\)', '\\( x < 2 \\)'], solutionSteps: ['Critical points: \\( -4 \\) (odd), \\( 1 \\) (even), \\( 2 \\) (odd). Exclude all roots.', 'The sign changes at \\( x=-4 \\) and \\( x=2 \\). The function is negative on \\( (-4, 2) \\).', 'Must exclude the even multiplicity root \\( x=1 \\) from the interval.'] },
+            { id: 27, category: 'Rational', problem: '\\( \\frac{(x+1)^4(x+5)^7}{x(x-3)^2(x-2)^5} \\ge 0 \\)', answer: '\\( x \\in (-\\infty; -5] \\cup (0; 2) \\cup (3; \\infty) \\cup \\{-1\\} \\)', options: ['\\( x \\in (-\\infty; -5] \\cup (0; 2) \\cup (3; \\infty) \\cup \\{-1\\} \\)', '\\( x \\in [-5; 0) \\cup (2;3) \\)', '\\( x \\ge -5 \\)', '\\( x > 0 \\)'], solutionSteps: ['Critical points: Num (\\( -5 \\), odd; \\( -1 \\), even). Denom (\\( 0 \\), odd; \\( 2 \\), odd; \\( 3 \\), even).', 'Perform sign analysis. Include Num roots, exclude Denom roots.', 'The solution combines intervals where the expression is positive, plus the Num root \\( x=-1 \\).'] },
+            { id: 28, category: 'Rational', problem: '\\( \\frac{(x-1)^7(x-3)^4}{x(x+2)^3} \\le 0 \\)', answer: '\\( x \\in (-2; 0) \\cup [1; 3] \\cup [3; \\infty) \\)', options: ['\\( x \\in (-2; 0) \\cup [1; \\infty) \\)', '\\( x \\in (-2; 0) \\cup [1; 3] \\cup [3; \\infty) \\)', '\\( x \\in (-\\infty; -2) \\cup (0; 1] \\)', '\\( x \\le 1 \\)'], solutionSteps: ['Critical points: Num (\\( 1 \\), odd; \\( 3 \\), even). Denom (\\( -2 \\), odd; \\( 0 \\), odd).', 'Perform sign analysis. Include Num roots, exclude Denom roots.', 'The expression is non-positive on \\( (-2, 0) \\) and \\( [1, \\infty) \\).', 'The even multiplicity Num root \\( x=3 \\) is included in \\( [1, \\infty) \\).'] },
+            { id: 29, category: 'Rational', problem: '\\( x > \\frac{15}{x+2} \\)', answer: '\\( x \\in (-5; -2) \\cup (3; +\\infty) \\)', options: ['\\( x \\in (-5; -2) \\cup (3; +\\infty) \\)', '\\( x \\in (-2; 3) \\)', '\\( x > 3 \\)', '\\( x < -5 \\)'], solutionSteps: ['Rearrange: \\( x - \\frac{15}{x+2} > 0 \\Rightarrow \\frac{x(x+2) - 15}{x+2} > 0 \\)', 'Simplify and factor: \\( \\frac{x^2 + 2x - 15}{x+2} > 0 \\Rightarrow \\frac{(x+5)(x-3)}{x+2} > 0 \\)', 'Critical points: \\( -5, -2, 3 \\). Test intervals.'] },
+            { id: 30, category: 'Rational', problem: '\\( 2 + \\frac{4}{x+3} > \\frac{3}{x} \\)', answer: '\\( x \\in (-\\infty; -\\frac{9}{2}) \\cup (-3; 0) \\cup (1; +\\infty) \\)', options: ['\\( x \\in (-\\infty; -\\frac{9}{2}) \\cup (-3; 0) \\cup (1; +\\infty) \\)', '\\( x \\in (-4.5, -3) \\cup (0,1) \\)', '\\( x > 1 \\)', '\\( x < -3 \\)'], solutionSteps: ['Combine all terms: \\( \\frac{2x(x+3) + 4x - 3(x+3)}{x(x+3)} > 0 \\)', 'Simplify numerator: \\( \\frac{2x^2 + 7x - 9}{x(x+3)} > 0 \\)', 'Factor numerator: \\( (2x+9)(x-1) \\). Critical points: \\( -4.5, -3, 0, 1 \\). Test intervals.'] },
+            { id: 31, category: 'Substitution', problem: '\\( (x^2 - 2x)^2 - 2(x^2 - 2x) - 3 \\ge 0 \\)', answer: '\\( x \\in (-\\infty; -1] \\cup [3; +\\infty) \\cup \\{1\\} \\)', options: ['\\( x \\in (-\\infty; -1] \\cup [3; +\\infty) \\cup \\{1\\} \\)', '\\( x \\in [-1, 3] \\)', '\\( x \\ge 3 \\)', '\\( x \\le -1 \\)'], solutionSteps: ['Let \\( y = x^2 - 2x \\). The inequality becomes \\( y^2 - 2y - 3 \\ge 0 \\)', 'Factor: \\( (y-3)(y+1) \\ge 0 \\Rightarrow y \\le -1 \\text{ or } y \\ge 3 \\)', 'Case 1: \\( x^2 - 2x \\le -1 \\Rightarrow x^2-2x+1 \\le 0 \\Rightarrow (x-1)^2 \\le 0 \\Rightarrow x=1 \\)', 'Case 2: \\( x^2 - 2x \\ge 3 \\Rightarrow x^2-2x-3 \\ge 0 \\Rightarrow (x-3)(x+1) \\ge 0 \\Rightarrow x \\le -1 \\text{ or } x \\ge 3 \\). Combine solutions.'] },
+            { id: 32, category: 'Absolute Value', problem: '\\( |3x - 5| > -3 \\)', answer: '\\( x \\in (-\\infty; +\\infty) \\)', options: ['\\( x \\in (-\\infty; +\\infty) \\)', '\\( x > 8/3 \\)', '\\( x < 2/3 \\)', '\\( \\emptyset \\)'], solutionSteps: ['Analyze the property of absolute value.', 'An absolute value is always non-negative (\\( \\ge 0 \\)).', 'Since any non-negative number is greater than -3, the inequality holds true for all real values of x.'] },
+            { id: 33, category: 'Absolute Value', problem: '\\( \\left|\\frac{5x+10}{3-2x}\\right| > 2 \\)', answer: '\\( x \\in (-\\infty; -16) \\cup (-\\frac{4}{9}; \\frac{3}{2}) \\cup (\\frac{3}{2}; +\\infty) \\)', options: ['\\( x \\in (-16, -4/9) \\)', '\\( x \\in (-\\infty; -16) \\cup (-\\frac{4}{9}; \\frac{3}{2}) \\cup (\\frac{3}{2}; +\\infty) \\)', '\\( x > -4/9 \\)', '\\( x < -16 \\)'], solutionSteps: ['Split into two cases: \\( \\frac{5x+10}{3-2x} > 2 \\) OR \\( \\frac{5x+10}{3-2x} < -2 \\)', 'Solve first case: \\( \\frac{9x+4}{3-2x} > 0 \\Rightarrow x \\in (-4/9, 3/2) \\)', 'Solve second case: \\( \\frac{x+16}{3-2x} < 0 \\Rightarrow x \\in (-\\infty, -16) \\cup (3/2, \\infty) \\)', 'Combine the solutions (union of intervals).'] },
+            { id: 34, category: 'Absolute Value', problem: '\\( |x-1| \\le 4 \\)', answer: '\\( x \\in [-3; 5] \\)', options: ['\\( x \\in [-3; 5] \\)', '\\( x \\in (-\\infty; -3] \\cup [5; \\infty) \\)', '\\( x \\le 5 \\)', '\\( x \\ge -3 \\)'], solutionSteps: ['Convert to a compound inequality: \\( -4 \\le x-1 \\le 4 \\)', 'Add 1 to all parts: \\( -4+1 \\le x \\le 4+1 \\).'] },
+            { id: 35, category: 'Absolute Value', problem: '\\( |x-4| \\le 0 \\)', answer: '\\( x = 4 \\)', options: ['\\( x = 4 \\)', '\\( x \\le 4 \\)', '\\( x \\ge 4 \\)', '\\( \\emptyset \\)'], solutionSteps: ['Absolute values are always non-negative.', 'For the inequality to hold, the absolute value must be exactly zero.', 'Solve: \\( x-4 = 0 \\).'] },
+            { id: 36, category: 'Radical', problem: '\\( \\sqrt{4x-8} \\le -4 \\)', answer: '\\( \\emptyset \\)', options: ['\\( \\emptyset \\)', '\\( x \\le 6 \\)', '\\( x \\ge 2 \\)', '\\( x=6 \\)'], solutionSteps: ['Domain: \\( 4x-8 \\ge 0 \\Rightarrow x \\ge 2 \\).', 'A square root is always non-negative (\\( \\ge 0 \\)).', 'A non-negative number cannot be less than or equal to a negative number (\\( -4 \\)).'] },
+            { id: 37, category: 'Radical', problem: '\\( \\sqrt{x+5} \\ge 6 \\)', answer: '\\( x \\in [31; +\\infty) \\)', options: ['\\( x \\in [31; +\\infty) \\)', '\\( x \\in [-5; 31] \\)', '\\( x \\ge -5 \\)', '\\( x \\le 31 \\)'], solutionSteps: ['Domain: \\( x+5 \\ge 0 \\Rightarrow x \\ge -5 \\).', 'Square both sides: \\( x+5 \\ge 36 \\)', 'Solve: \\( x \\ge 31 \\). This satisfies the domain.'] },
+            { id: 38, category: 'Radical', problem: '\\( \\sqrt{-x} > -1 \\)', answer: '\\( x \\in (-\\infty; 0] \\)', options: ['\\( x \\in (-\\infty; 0] \\)', '\\( x < 1 \\)', '\\( x \\le 0 \\)', '\\( \\emptyset \\)'], solutionSteps: ['Domain: \\( -x \\ge 0 \\Rightarrow x \\le 0 \\).', 'The left side (square root) is always \\( \\ge 0 \\).', 'Since \\( 0 > -1 \\), the inequality holds true for the entire domain.'] },
+            { id: 39, category: 'Radical', problem: '\\( \\sqrt{x^2 - 5x + 4} < 2 \\)', answer: '\\( x \\in (0; 1] \\cup [4; 5) \\)', options: ['\\( x \\in (0; 1] \\cup [4; 5) \\)', '\\( x \\in (0; 5) \\)', '\\( x \\in (-\\infty; 1] \\cup [4; \\infty) \\)', '\\( x < 5 \\)'], solutionSteps: ['Domain: \\( x^2 - 5x + 4 \\ge 0 \\Rightarrow (x-1)(x-4) \\ge 0 \\Rightarrow x \\in (-\\infty, 1] \\cup [4, \\infty) \\)', 'Square both sides: \\( x^2 - 5x + 4 < 4 \\Rightarrow x^2 - 5x < 0 \\Rightarrow x(x-5) < 0 \\Rightarrow x \\in (0, 5) \\)', 'Intersect the domain and the solution set.'] },
+            { id: 40, category: 'Radical', problem: '\\( \\sqrt[3]{2x-8} \\le -2 \\)', answer: '\\( x \\in (-\\infty; 0] \\)', options: ['\\( x \\in (-\\infty; 0] \\)', '\\( x \\le 4 \\)', '\\( x \\ge 0 \\)', '\\( x=0 \\)'], solutionSteps: ['The cubic root has no domain restrictions.', 'Cube both sides: \\( 2x-8 \\le (-2)^3 \\Rightarrow 2x-8 \\le -8 \\)', 'Solve for x: \\( 2x \\le 0 \\Rightarrow x \\le 0 \\).'] }
+        ];
+
+        // Function to shuffle options array
+        function shuffleArray(array) {
+            for (let i = array.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [array[i], array[j]] = [array[j], array[i]];
+            }
+        }
+
+        function renderProblems() {
+            const container = document.getElementById('quiz-form');
+            container.innerHTML = problemsData.map(problem => {
+                shuffleArray(problem.options); // Shuffle options for variety
+                const optionsHtml = problem.options.map((option, index) => `
+                    <div>
+                        <input type="radio" name="problem-${problem.id}" id="option-${problem.id}-${index}" value="${option}">
+                        <label for="option-${problem.id}-${index}" class="option-label">
+                            ${option}
+                        </label>
+                    </div>
+                `).join('');
+
+                return `
+                    <div id="problem-card-${problem.id}" class="bg-gray-800 p-5 rounded-xl shadow-lg border border-gray-700">
+                        <div class="flex items-start justify-between mb-4">
+                            <h2 class="text-xl font-semibold text-indigo-400 mr-4">№${problem.id}</h2>
+                            <p class="text-md font-medium text-gray-300 text-right">${problem.category} Inequality</p>
+                        </div>
+                        
+                        <div class="text-2xl font-mono math-equation p-4 mb-5">
+                            ${problem.problem}
+                        </div>
+
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                            ${optionsHtml}
+                        </div>
+
+                        <!-- Solution Content (hidden by default) -->
+                        <div id="solution-${problem.id}" class="solution-content mt-6 hidden bg-gray-700 p-4 rounded-lg border-l-4 border-green-500">
+                            <h3 class="text-lg font-semibold text-green-300 mb-3 border-b border-gray-600 pb-2">Қадамдық шешімі:</h3>
+                            <div class="space-y-3 text-gray-200">
+                                ${problem.solutionSteps.map(step => `<p>${step}</p>`).join('')}
+                            </div>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function checkAnswers() {
+            const form = document.getElementById('quiz-form');
+            const formData = new FormData(form);
+            let score = 0;
+
+            problemsData.forEach(problem => {
+                const userAnswer = formData.get(`problem-${problem.id}`);
+                
+                const radioButtons = document.querySelectorAll(`input[name="problem-${problem.id}"]`);
+                radioButtons.forEach(radio => radio.disabled = true);
+                
+                const correctLabel = document.querySelector(`label[for="${[...radioButtons].find(r => r.value === problem.answer)?.id}"]`);
+
+                if (userAnswer) {
+                    const selectedLabel = document.querySelector(`label[for="${[...radioButtons].find(r => r.value === userAnswer).id}"]`);
+                    
+                    if (userAnswer === problem.answer) {
+                        score++;
+                        selectedLabel.classList.add('correct-answer');
+                    } else {
+                        selectedLabel.classList.add('incorrect-answer');
+                        if(correctLabel) correctLabel.classList.add('correct-answer');
+                    }
+                } else {
+                    if(correctLabel) correctLabel.classList.add('correct-answer');
+                }
+
+                const solutionDiv = document.getElementById(`solution-${problem.id}`);
+                solutionDiv.classList.remove('hidden');
+            });
+
+            const totalQuestions = problemsData.length;
+            const percentage = ((score / totalQuestions) * 100).toFixed(1);
+            
+            document.getElementById('score-text').textContent = `Дұрыс жауаптар: ${score} / ${totalQuestions}`;
+            document.getElementById('percentage-text').textContent = `Сіздің үлгеріміңіз: ${percentage}%`;
+            
+            const resultsContainer = document.getElementById('results-container');
+            resultsContainer.classList.remove('hidden');
+            resultsContainer.scrollIntoView({ behavior: 'smooth' });
+
+            document.getElementById('submit-btn').style.display = 'none';
+
+            if (window.MathJax) {
+                MathJax.typesetPromise().catch((err) => console.error("MathJax typesetting error:", err));
+            }
+        }
+
+        document.addEventListener('DOMContentLoaded', () => {
+            renderProblems();
+            if (window.MathJax && window.MathJax.startup) {
+                window.MathJax.startup.promise.then(() => {
+                    MathJax.typesetPromise();
+                });
+            }
+        });
+    </script>
+
+</body>
+</html>
+
